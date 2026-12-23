@@ -25,6 +25,9 @@ struct ListingsView: View {
                 await viewModel.load()
             }
         }
+        .task(id: viewModel.searchText) {
+            await viewModel.runSearch()
+        }
     }
 
     @ViewBuilder
@@ -48,16 +51,36 @@ struct ListingsView: View {
             }
         }
         .listStyle(.plain)
-        .refreshable { await viewModel.load() }
+        .searchable(text: $viewModel.searchText)
+        .keepingToolbarWhileSearching()
+        .refreshable {
+            if viewModel.query.isEmpty {
+                await viewModel.load()
+            } else {
+                await viewModel.runSearch()
+            }
+        }
         .safeAreaInset(edge: .top) {
             if viewModel.refreshFailed {
                 ErrorBanner(message: "Couldn't refresh listings", retry: reload)
             }
         }
-        .overlay {
-            if viewModel.filteredListings.isEmpty {
-                StateMessageView(title: "No listings in this category", systemImage: "line.3.horizontal.decrease.circle")
-            }
+        .overlay { listOverlay }
+    }
+
+    @ViewBuilder
+    private var listOverlay: some View {
+        switch viewModel.search {
+        case .searching:
+            ProgressView("Searching")
+        case .failed:
+            StateMessageView(title: "Couldn't load listings", systemImage: "wifi.exclamationmark", retry: searchAgain)
+        case .results where viewModel.filteredListings.isEmpty:
+            StateMessageView(title: "No results for “\(viewModel.query)”", systemImage: "magnifyingglass")
+        case .idle where viewModel.filteredListings.isEmpty:
+            StateMessageView(title: "No listings in this category", systemImage: "line.3.horizontal.decrease.circle")
+        case .idle, .results:
+            EmptyView()
         }
     }
 
@@ -79,6 +102,22 @@ struct ListingsView: View {
 
     private func reload() {
         Task { await viewModel.load() }
+    }
+
+    private func searchAgain() {
+        Task { await viewModel.runSearch() }
+    }
+}
+
+private extension View {
+    // Without this the category filter is hidden while searching.
+    @ViewBuilder
+    func keepingToolbarWhileSearching() -> some View {
+        if #available(iOS 17.1, *) {
+            searchPresentationToolbarBehavior(.avoidHidingContent)
+        } else {
+            self
+        }
     }
 }
 

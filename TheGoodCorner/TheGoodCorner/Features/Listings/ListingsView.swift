@@ -10,6 +10,9 @@ struct ListingsView: View {
     var body: some View {
         NavigationStack {
             content
+                .navigationDestination(for: Listing.self) { listing in
+                    ListingDetailView(listing: listing, categoryName: viewModel.categoryName(for: listing.categoryID))
+                }
                 .navigationTitle("Listings")
                 .toolbar {
                     if viewModel.state == .loaded {
@@ -40,7 +43,9 @@ struct ListingsView: View {
 
     private var list: some View {
         List(viewModel.filteredListings) { listing in
-            ListingRow(listing: listing, categoryName: viewModel.categoryName(for: listing.categoryID))
+            NavigationLink(value: listing) {
+                ListingRow(listing: listing, categoryName: viewModel.categoryName(for: listing.categoryID))
+            }
         }
         .listStyle(.plain)
         .refreshable { await viewModel.load() }

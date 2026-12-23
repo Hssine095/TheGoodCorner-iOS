@@ -1,6 +1,6 @@
 import Foundation
 
-nonisolated struct Listing: Identifiable, Equatable {
+nonisolated struct Listing: Identifiable, Hashable {
     let id: Int
     let title: String
     let description: String

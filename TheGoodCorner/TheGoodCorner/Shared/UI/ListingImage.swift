@@ -10,16 +10,20 @@ struct ListingImage: View {
                 AsyncImage(url: url) { phase in
                     if let image = phase.image {
                         image.resizable().aspectRatio(contentMode: contentMode)
+                            .accessibilityElement()
+                            .accessibilityLabel("Listing photo")
+                            .accessibilityAddTraits(.isImage)
                     } else if url != nil && phase.error == nil {
                         ProgressView()
+                            .accessibilityHidden(true)
                     } else {
                         Image(systemName: "photo")
                             .font(.title)
                             .foregroundStyle(.secondary)
+                            .accessibilityHidden(true)
                     }
                 }
             }
             .clipped()
-            .accessibilityHidden(true)
     }
 }

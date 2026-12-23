@@ -16,6 +16,7 @@ struct StateMessageView: View {
                 .multilineTextAlignment(.center)
             if let retry {
                 Button("Retry", action: retry)
+                    .accessibilityLabel("Retry loading listings")
                     .buttonStyle(.borderedProminent)
             }
         }

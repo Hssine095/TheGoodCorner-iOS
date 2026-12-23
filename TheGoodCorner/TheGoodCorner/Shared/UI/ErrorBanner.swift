@@ -10,6 +10,7 @@ struct ErrorBanner: View {
                 .font(.subheadline)
                 .frame(maxWidth: .infinity, alignment: .leading)
             Button("Retry", action: retry)
+                .accessibilityLabel("Retry loading listings")
                 .font(.subheadline.bold())
         }
         .padding()

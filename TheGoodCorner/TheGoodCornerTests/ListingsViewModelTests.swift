@@ -46,6 +46,24 @@ final class ListingsViewModelTests: XCTestCase {
         XCTAssertFalse(success.refreshFailed)
     }
 
+    func testShowsOnlyLastSearchResults() async {
+        let repository = FakeListingsRepository(listings: .success([listing(id: 1)]))
+        repository.searches = ["bi": [listing(id: 2)], "bike": [listing(id: 3)]]
+        repository.heldQuery = "bi"
+        repository.holding = expectation(description: "first search in flight")
+        let viewModel = ListingsViewModel(repository: repository, searchDelay: .zero)
+
+        viewModel.searchText = "bi"
+        let first = Task { await viewModel.runSearch() }
+        await fulfillment(of: [repository.holding!])
+        viewModel.searchText = "bike"
+        await viewModel.runSearch()
+        repository.held?.resume()
+        await first.value
+
+        XCTAssertEqual(viewModel.filteredListings.map(\.id), [3])
+    }
+
     private func listing(id: Int, categoryID: Int = 1) -> Listing {
         Listing(
             id: id, title: "Bike", description: "", categoryID: categoryID, price: 10,
@@ -56,13 +74,24 @@ final class ListingsViewModelTests: XCTestCase {
 
 private final class FakeListingsRepository: ListingsRepository, @unchecked Sendable {
     var listings: Result<[Listing], Error>
+    var searches: [String: [Listing]] = [:]
+    var heldQuery: String?
+    var holding: XCTestExpectation?
+    var held: CheckedContinuation<Void, Never>?
 
     init(listings: Result<[Listing], Error>) {
         self.listings = listings
     }
 
     func fetchListings(query: String?) async throws -> [Listing] {
-        try listings.get()
+        guard let query else { return try listings.get() }
+        if query == heldQuery {
+            await withCheckedContinuation {
+                held = $0
+                holding?.fulfill()
+            }
+        }
+        return searches[query] ?? []
     }
 
     func fetchCategories() async throws -> [TheGoodCorner.Category] {

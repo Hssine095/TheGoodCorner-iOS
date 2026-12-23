@@ -1,0 +1,18 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "All" : {},
+    "Category" : {},
+    "Category filter" : {},
+    "Couldn't load listings" : {},
+    "Couldn't refresh listings" : {},
+    "Listings" : {},
+    "Loading listings" : {},
+    "No listings in this category" : {},
+    "No listings yet" : {},
+    "Other" : {},
+    "Retry" : {},
+    "Urgent" : {}
+  },
+  "version" : "1.0"
+}

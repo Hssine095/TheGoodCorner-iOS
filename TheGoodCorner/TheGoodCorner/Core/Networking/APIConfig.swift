@@ -1,5 +1,5 @@
 import Foundation
 
-enum APIConfig {
+nonisolated enum APIConfig {
     static let baseURL = URL(string: "http://localhost:8080")!
 }

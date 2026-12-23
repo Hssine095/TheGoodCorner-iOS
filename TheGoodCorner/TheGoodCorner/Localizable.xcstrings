@@ -6,12 +6,16 @@
     "Category filter" : {},
     "Couldn't load listings" : {},
     "Couldn't refresh listings" : {},
+    "Listing number %@" : {},
     "Listings" : {},
     "Loading listings" : {},
     "No listings in this category" : {},
     "No listings yet" : {},
     "Other" : {},
+    "Posted on %@" : {},
+    "Professional seller" : {},
     "Retry" : {},
+    "SIRET %@" : {},
     "Urgent" : {}
   },
   "version" : "1.0"
